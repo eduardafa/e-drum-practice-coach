@@ -11,3 +11,8 @@ allowBuilds:
 # them out. For an urgent security fix that's newer than this, add the package to
 # minimumReleaseAgeExclude temporarily, with a comment and a date to remove it.
 minimumReleaseAge: 4320
+
+# miniflare (through wrangler) pins ws 8.21.0, which has CVE-2026-140009. Remove this once
+# wrangler brings a miniflare with ws 8.23.0 or newer.
+overrides:
+  ws: ^8.23.4
