@@ -8,7 +8,8 @@
     <script src="/theme.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces the message when it first draws the app, or the crash screen. -->
+    <div id="root"><p class="loading" role="status">Loading…</p></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

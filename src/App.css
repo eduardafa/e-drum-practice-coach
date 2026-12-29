@@ -4340,6 +4340,21 @@ span.song-drift-bar {
   }
 }
 
+/* In index.html until the app draws. Only a slow load shows it: a usual one is done within the delay. */
+.loading {
+  margin: 0;
+  padding: 40vh 16px 0;
+  text-align: center;
+  color: var(--muted);
+  animation: loading-appear 0s 1s both;
+}
+
+@keyframes loading-appear {
+  from {
+    visibility: hidden;
+  }
+}
+
 /* Shown instead of the app when it crashes (src/CrashScreen.tsx). */
 .crash {
   max-width: 34rem;
