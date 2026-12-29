@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Coach } from "./live/coach";
 import { releasing } from "./releasing";
 import { Switch } from "./Switch";
@@ -50,28 +50,27 @@ export function BeatGridTools({
 
   // The click follows the toggle, and is off while tapping so it doesn't pull the taps toward the old beats.
   useEffect(() => {
-    coach.songClickOn = clickOn && !tapping;
+    coach.setSongClick(clickOn && !tapping);
   }, [coach, clickOn, tapping]);
 
-  const tap = (t: number) => {
+  const tap = useCallback((t: number) => {
     if (!coach.song.playing) return;
     const result = addTap(tapsRef.current, t);
     tapsRef.current = result.taps;
     setTaps(result.taps);
     if (result.status !== "ignored") setTapNote(result.status === "off" ? "That tap was off the beat. Start again on a beat 1." : null);
-  };
+  }, [coach]);
 
   // While tapping, every pad (or drum key) is a tap, at the moment it was played in the song.
   useEffect(() => {
     if (!tapping) return;
+    tapsRef.current = [];
     return coach.onHit((time) =>
       tap(tapTime(coach.song.position(), performance.now(), time, coach.scoring.latencyOffsetMs)),
     );
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- tap only reads state through setters
-  }, [coach, tapping]);
+  }, [coach, tapping, tap]);
 
   const startTapping = () => {
-    tapsRef.current = [];
     setTaps([]);
     setTapNote(null);
     setTapping(true);
