@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Coach } from "./live/coach";
 import type { BeatGrid } from "./songs/beats";
 import { nextLoopSpeed, passAccuracy, startSpeed, type LoopRound } from "./songs/loopTrainer";
@@ -46,24 +46,32 @@ export function useLoopTrainer({
   /** A random tag per page load, so run ids don't repeat across reloads or devices. */
   const runTag = useRef(randomId().slice(0, 8));
 
-  const clear = () => {
+  /** Whether a run is on screen (its results included), for the effect below: it must leave an ordinary play-along alone. */
+  const shown = useRef(false);
+
+  const clear = useCallback(() => {
     if (timer.current !== null) clearInterval(timer.current);
     timer.current = null;
-  };
+  }, []);
 
-  const stop = () => {
+  const endRun = useCallback(() => {
+    shown.current = false;
     runId.current++;
     clear();
     if (coach.playingAlong) coach.endSongPlayAlong();
+  }, [coach, clear]);
+
+  const stop = () => {
+    endRun();
     setState(null);
   };
 
   // Leaving the song (or the loop going away) ends a run.
-  useEffect(() => () => clear(), []);
+  useEffect(() => clear, [clear]);
+  if (!loop && state) setState(null);
   useEffect(() => {
-    if (!loop && state) stop();
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- only when the loop changes
-  }, [loop]);
+    if (!loop && shown.current) endRun();
+  }, [loop, endRun]);
 
   const round = async (id: number, roundSpeed: number, countdown: number, rounds: LoopRound[]) => {
     if (!grid || !loop) return;
@@ -100,8 +108,14 @@ export function useLoopTrainer({
   const start = () => {
     if (!grid || !loop) return;
     const id = ++runId.current;
+    shown.current = true;
     void round(id, startSpeed(speed), getReadySec, []);
   };
 
-  return { state, start, stop, dismiss: () => setState(null) };
+  const dismiss = () => {
+    shown.current = false;
+    setState(null);
+  };
+
+  return { state, start, stop, dismiss };
 }

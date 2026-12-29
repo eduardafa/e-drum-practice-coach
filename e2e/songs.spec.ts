@@ -63,3 +63,45 @@ test("a Guitar Pro tab opens on its own, without a song", async ({ page }) => {
   await expect(page.locator(".drum-tab .tab-notation svg")).toBeVisible();
   await expect(page.getByLabel("Speed")).toBeVisible();
 });
+
+test("pads tap the song's beats, and tapping again starts from nothing", async ({ page }) => {
+  await openSong(page, clickSong());
+  const status = page.locator(".grid-tools-status");
+  const tapOnce = async () => {
+    await page.getByRole("button", { name: "Tap the beat" }).click();
+    await expect(status).toContainText("Tap on a beat 1");
+    await page.waitForTimeout(300); // Taps only count while the song plays.
+    await page.keyboard.press("Space");
+    await expect(status).toContainText("Keep going: 1 of");
+    await page.getByRole("button", { name: "Cancel" }).click();
+  };
+  await tapOnce();
+  await tapOnce();
+});
+
+test("either Stop ends a speed-up run, and the next one starts over", async ({ page }) => {
+  await openSong(page, clickSong());
+  await page.getByLabel("Countdown before playing").selectOption("0");
+  await page.getByRole("button", { name: "Loop this part" }).click();
+  const label = page.locator(".song-loop-label");
+  const startRun = async () => {
+    await page.getByRole("button", { name: "Speed up as I get it" }).click();
+    await expect(label).toContainText("pass 1 at");
+    await expect(page.getByText("Get ready", { exact: true })).toBeHidden({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Stop" })).toHaveCount(2);
+  };
+  // The song bar's Stop comes first on the page, the run's own second.
+  await startRun();
+  await page.getByRole("button", { name: "Stop" }).first().click();
+  await expect(label).toContainText("Repeating");
+  await startRun();
+  await page.getByRole("button", { name: "Stop" }).last().click();
+  await expect(label).toContainText("Repeating");
+
+  await page.getByRole("button", { name: "Clear loop" }).click();
+  await expect(label).toHaveCount(0);
+  // An ordinary play-along isn't the run's to stop.
+  await page.getByRole("button", { name: "Play along" }).click();
+  await page.waitForTimeout(1000);
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+});
