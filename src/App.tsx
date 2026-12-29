@@ -340,6 +340,16 @@ export default function App() {
   if (running && !stats.running && stats.session?.phase === "done") setRunning(false);
 
 
+  const stopPreview = () => {
+    coach.preview.stop();
+    setPreviewingId(null);
+  };
+
+  const closeLibrary = () => {
+    stopPreview();
+    setLibraryOpen(false);
+  };
+
   /** A song opened from this computer: shown in the notation's place. */
   const songs = useSong(() => {
     coach.endSession();
@@ -393,16 +403,6 @@ export default function App() {
       else void startSession(metronome.bpm);
     },
   });
-
-  const stopPreview = () => {
-    coach.preview.stop();
-    setPreviewingId(null);
-  };
-
-  const closeLibrary = () => {
-    stopPreview();
-    setLibraryOpen(false);
-  };
 
   const toggleLibrary = () => {
     if (libraryOpen) {
@@ -485,6 +485,21 @@ export default function App() {
   const showResults = Boolean(
     exercise && !trainer && stats.session?.phase === "done" && coach.session && !libraryOpen && view === "practice" && !calibrating,
   );
+
+  const backToPractice = () => {
+    // Opened from practice: going back keeps the browser's history tidy.
+    const state: unknown = window.history.state;
+    if (typeof state === "object" && state !== null && "view" in state && state.view === "history") window.history.back();
+    else {
+      window.history.pushState(null, "", "/");
+      setView("practice");
+    }
+  };
+
+  const endTour = () => {
+    coach.endTour();
+    setTouring(false);
+  };
 
   /**
    * What the Close (or Cancel) button of the panel in front does, or null
@@ -572,16 +587,6 @@ export default function App() {
     setView("history");
   };
 
-  const backToPractice = () => {
-    // Opened from practice: going back keeps the browser's history tidy.
-    const state: unknown = window.history.state;
-    if (typeof state === "object" && state !== null && "view" in state && state.view === "history") window.history.back();
-    else {
-      window.history.pushState(null, "", "/");
-      setView("practice");
-    }
-  };
-
   // Only one panel is open over the kit view at a time.
   const openGuide = () => {
     closeLibrary();
@@ -627,11 +632,6 @@ export default function App() {
     coach.startTour();
     setRunning(false);
     setTouring(true);
-  };
-
-  const endTour = () => {
-    coach.endTour();
-    setTouring(false);
   };
 
   /** Wait mode on the current exercise: no click, the kit view shows the pads to hit and waits for them. */
@@ -1151,7 +1151,6 @@ export default function App() {
             {plan.plan ? (
               <PracticePlanBanner
                 plan={plan.plan}
-                now={performance.now()}
                 onStartBlock={plan.run}
                 onNext={plan.next}
                 onEnd={plan.end}

@@ -177,6 +177,8 @@ export function engraveExercise(exercise: Exercise, host: HTMLDivElement, barWid
     svg.style.removeProperty("width");
     svg.style.removeProperty("height");
   }
+  // VexFlow (from 5.11 at the latest) fixes the width of what it draws into as well.
+  host.style.removeProperty("width");
   return {
     width,
     height: HEIGHT,

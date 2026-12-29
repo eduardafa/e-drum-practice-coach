@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { BlockKind, PlanBlock } from "./history/plan";
 import { releasing } from "./releasing";
 
@@ -10,6 +11,9 @@ export interface RunningPlan {
   /** performance.now() when the current block started. */
   blockStart: number;
 }
+
+/** How often the time left is redrawn. */
+const CLOCK_MS = 250;
 
 /** "7:05" for 425 000 ms, never below 0:00. */
 export function formatRemaining(ms: number): string {
@@ -58,20 +62,24 @@ export function PracticePlanPanel({
 /** The running plan in the side panel: the block, its time left, and what to do. */
 export function PracticePlanBanner({
   plan,
-  now,
   onStartBlock,
   onNext,
   onEnd,
 }: {
   plan: RunningPlan;
-  now: number;
   onStartBlock: (block: PlanBlock) => void;
   onNext: () => void;
   onEnd: () => void;
 }) {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(performance.now()), CLOCK_MS);
+    return () => clearInterval(timer);
+  }, []);
   const block = plan.blocks[plan.index];
   if (!block) return null;
-  const remaining = block.minutes * 60_000 - (now - plan.blockStart);
+  // A block that just started can be newer than the clock's last tick.
+  const remaining = block.minutes * 60_000 - Math.max(0, now - plan.blockStart);
   const timeUp = remaining <= 0;
   const following = plan.blocks[plan.index + 1];
   return (
