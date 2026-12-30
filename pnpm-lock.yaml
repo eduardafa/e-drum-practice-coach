@@ -170,8 +170,8 @@ importers:
   .:
     dependencies:
       '@anthropic-ai/sdk':
-        specifier: ^1.16.0
-        version: 1.24.0(zod@4.6.6)
+        specifier: ^1.25.0
+        version: 1.25.0(zod@4.6.6)
       '@coderline/alphatab':
         specifier: 1.9.0
         version: 1.9.0
@@ -182,8 +182,8 @@ importers:
         specifier: 1.0.2
         version: 1.0.2
       openai:
-        specifier: ^7.68.0
-        version: 7.80.0(undici@8.13.1)(ws@8.23.4)(zod@4.6.6)
+        specifier: ^7.82.1
+        version: 7.82.1(undici@8.13.1)(ws@8.23.4)(zod@4.6.6)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -233,8 +233,8 @@ importers:
 
 packages:
 
-  '@anthropic-ai/sdk@1.24.0':
-    resolution: {integrity: sha512-FvU0d+67HEz7d/66DA10xmhW6Qi8krvlVvGPv6tdWQ+RZKmXRh6pcWAwo/eb+SwpWTiaXtdznoR9FcPC9DWILw==}
+  '@anthropic-ai/sdk@1.25.0':
+    resolution: {integrity: sha512-+PBRxK7amKUKyBpP32pyTOZlStogmvBf36RBeBK5osjWmpCupq9Z6FrdN+UiIR6+KdwbCR6196UWH9YOJAiuQQ==}
     hasBin: true
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
@@ -1303,8 +1303,8 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  openai@7.80.0:
-    resolution: {integrity: sha512-rC8hHxlGzmoMkXXA9W+2yGTvUev4tc4BxdFJA5y7Lv0PSP3r/4Smdok/acY2qD9W4kGMjteNaQzBIDHxLBkuUg==}
+  openai@7.82.1:
+    resolution: {integrity: sha512-wp8iUrN4FgrT591fiB1LRBJ8DA30R3cO2CfCpBoARePYtbtVz4u3jTTqY7q5FRdC2w/ZK8fpRPDBn2ZhjfOEtA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
@@ -1589,7 +1589,7 @@ packages:
 
 snapshots:
 
-  '@anthropic-ai/sdk@1.24.0(zod@4.6.6)':
+  '@anthropic-ai/sdk@1.25.0(zod@4.6.6)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       json-schema-to-ts: 3.1.1
@@ -2256,7 +2256,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  openai@7.80.0(undici@8.13.1)(ws@8.23.4)(zod@4.6.6):
+  openai@7.82.1(undici@8.13.1)(ws@8.23.4)(zod@4.6.6):
     optionalDependencies:
       undici: 8.13.1
       ws: 8.23.4
