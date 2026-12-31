@@ -17,7 +17,10 @@
     // The API only answers here. Previews share this Worker's database, so
     // they get 503 instead (see worker/index.ts). For `wrangler dev`, override
     // it in .dev.vars with APP_ORIGIN=http://localhost:8787.
-    "APP_ORIGIN": "https://e-drum-practice-coach.eduardafa.workers.dev",
+    "APP_ORIGIN": "https://drums.eduardafranca.dev",
+    // The address before the move. It still signs in and syncs, so nobody's
+    // history is left there. Remove it when it becomes a redirect.
+    "OLD_ORIGIN": "https://e-drum-practice-coach.eduardafa.workers.dev",
     // OAuth client IDs are public (they appear in the sign-in URL). The matching
     // secrets are set with `wrangler secret put GITHUB_CLIENT_SECRET` (and
     // GOOGLE_CLIENT_SECRET). A provider without both stays hidden.
@@ -42,7 +45,8 @@
     { "name": "API_LIMIT", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
     { "name": "AUTH_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
   ],
-  // Production lives on workers.dev; pull requests get aliased version URLs there too.
+  "routes": [{ "pattern": "drums.eduardafranca.dev", "custom_domain": true }],
+  // The old address, and pull requests' aliased version URLs.
   "workers_dev": true,
   "preview_urls": true
 }

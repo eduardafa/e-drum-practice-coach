@@ -249,14 +249,13 @@ jobs:
           else
             pnpm exec wrangler versions upload --preview-alias "$ALIAS" | tee wrangler.log
           fi
-          # Production prints the workers.dev URL; previews print the alias URL.
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' wrangler.log | head -n1)
+            url=https://drums.eduardafranca.dev
           else
             url=$(grep -oE "https://${ALIAS}-[a-z0-9.-]+\.workers\.dev" wrangler.log | head -n1)
           fi
           if [ -z "$url" ]; then
-            echo "::warning::Deployed, but no workers.dev URL was found in the wrangler output."
+            echo "::warning::Deployed, but no preview URL was found in the wrangler output."
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed to $url" >> "$GITHUB_STEP_SUMMARY"

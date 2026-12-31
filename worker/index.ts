@@ -3,7 +3,8 @@
  * for every path except /api/*, which comes here (`run_worker_first` in
  * wrangler.jsonc). The API keeps synced practice history in D1.
  *
- * The API only answers on the production origin (APP_ORIGIN). Pull-request
+ * The API only answers on the production origin (APP_ORIGIN) and, while people
+ * move their history over, on the old one (OLD_ORIGIN). Pull-request
  * previews are versions of this same Worker with the same database, so on
  * any other host it refuses with 503 rather than touch production data.
  */
@@ -26,14 +27,14 @@ const ROUTES = new Map<string, Partial<Record<string, Handler>>>([
   ["/api/account", { DELETE: signedIn(deleteAccount) }],
   ["/api/insights", { GET: signedIn(latestInsight), POST: signedIn(createInsight), DELETE: signedIn(deleteInsights) }],
   ...PROVIDERS.flatMap((provider): [string, Partial<Record<string, Handler>>][] => [
-    [`/api/auth/${provider}/start`, { GET: (_, env) => startSignIn(env, provider) }],
+    [`/api/auth/${provider}/start`, { GET: (request, env) => startSignIn(request, env, provider) }],
     [`/api/auth/${provider}/callback`, { GET: (request, env) => finishSignIn(request, env, provider) }],
   ]),
 ]);
 
 export async function handle(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  if (url.origin !== env.APP_ORIGIN) {
+  if (url.origin !== env.APP_ORIGIN && url.origin !== env.OLD_ORIGIN) {
     return problem(503, "unavailable", "Sync only runs on the main site, not on previews.");
   }
 
@@ -48,7 +49,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   // Anything that changes data must come from the app itself. SameSite=Lax
   // already keeps the session cookie off cross-site POSTs; this is the
   // second lock (and covers browsers that don't do SameSite).
-  if (request.method !== "GET" && request.headers.get("Origin") !== env.APP_ORIGIN) {
+  if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) {
     return problem(403, "forbidden", "Requests that change data must come from the app.");
   }
 
