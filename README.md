@@ -178,7 +178,7 @@ database. CI deploys it:
 
 The deploy uses the exact build the checks produced. Config lives in `wrangler.jsonc`, and response headers
 (Content Security Policy, a Permissions-Policy that allows MIDI only for this site, caching) live in
-`public/_headers`. Only [the portfolio](https://portfolio.eduardafa.workers.dev) may show the app in a frame. The deploy job reads the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID`
+`public/_headers`. Only [the portfolio](https://eduardafranca.dev) may show the app in a frame. The deploy job reads the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID`
 variable from the `production` and `preview` GitHub environments, so the checks job never has access to the
 token. Only `main` can
 deploy to `production`. The job is skipped while the secrets aren't set.
