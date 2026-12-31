@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const APP = "https://e-drum-practice-coach.eduardafa.workers.dev";
 
 for (const [site, allowed] of [
+  ["https://eduardafranca.dev/", true],
   ["https://portfolio.eduardafa.workers.dev/", true],
   ["https://example.com/", false],
 ] as const) {
