@@ -156,7 +156,7 @@ After changing bindings or vars in `wrangler.jsonc`, run `pnpm types:worker` to 
 Sign-in needs OAuth credentials. The client IDs are in `wrangler.jsonc`; the secrets are Worker secrets
 (`wrangler secret put GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET`). Locally, put test values in a
 git-ignored `.dev.vars` file and pass the IDs and origin with `--var`. GitHub and Google only redirect to
-the registered production address, so a full sign-in can only be completed there.
+the registered production addresses, so a full sign-in can only be completed there.
 
 Plug the kit in over USB, click **Connect kit**, allow MIDI access, then press **M** to start the
 metronome. Before your first session, click **Calibrate latency** and hit any pad on each click, so
@@ -167,7 +167,9 @@ Without a kit: <kbd>Space</kbd> kick, <kbd>S</kbd> snare, <kbd>A</kbd> hi-hat, <
 
 ## Deployment
 
-The app runs on Cloudflare Workers. Cloudflare serves the built app straight from `dist/`; only `/api/*`
+The app runs on Cloudflare Workers, at [drums.eduardafranca.dev](https://drums.eduardafranca.dev). The old address,
+`e-drum-practice-coach.eduardafa.workers.dev`, still works for now, with a notice, because browsers keep practice
+history per address: people need to sign in there to take theirs along. Cloudflare serves the built app straight from `dist/`; only `/api/*`
 runs Worker code (`worker/`): sign-in with GitHub or Google, and synced practice history in a D1
 database. CI deploys it:
 
@@ -178,7 +180,7 @@ database. CI deploys it:
 
 The deploy uses the exact build the checks produced. Config lives in `wrangler.jsonc`, and response headers
 (Content Security Policy, a Permissions-Policy that allows MIDI only for this site, caching) live in
-`public/_headers`. Only [the portfolio](https://portfolio.eduardafa.workers.dev) may show the app in a frame. The deploy job reads the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID`
+`public/_headers`. Only [the portfolio](https://eduardafranca.dev) may show the app in a frame. The deploy job reads the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID`
 variable from the `production` and `preview` GitHub environments, so the checks job never has access to the
 token. Only `main` can
 deploy to `production`. The job is skipped while the secrets aren't set.

@@ -117,6 +117,24 @@ body,
   border-bottom: 1px solid var(--border);
 }
 
+.topbar.with-notice {
+  flex-wrap: wrap;
+}
+
+.moving-notice {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.moving-notice a {
+  color: var(--accent);
+}
+
 .topbar h1 {
   font-size: 16px;
   font-weight: 650;

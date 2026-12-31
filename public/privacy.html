@@ -99,15 +99,16 @@
     <main>
       <p><a href="/">← Back to the app</a></p>
       <h1>Privacy</h1>
-      <p class="muted">Last updated November 17, 2026</p>
+      <p class="muted">Last updated December 31, 2026</p>
 
       <div class="summary">
         <p><strong>In short:</strong></p>
         <ul>
-          <li>You can practice without an account. Then nothing about you leaves your browser.</li>
+          <li>You can practice without an account. Then your practice never leaves your browser.</li>
           <li>Songs you open to play along to stay on your computer: they're played and analyzed in your browser and never uploaded, even when you're signed in.</li>
           <li>If you sign in, the app keeps which service you used (GitHub or Google), that service's account number for you, and your name and profile picture from it, to show who's signed in. Never your email.</li>
-          <li>No analytics, no ads, no tracking cookies. Nothing is sold, and nothing is shared except a practice summary sent to Anthropic or OpenAI if you ask for AI coaching tips.</li>
+          <li>Visits are counted, without cookies and without following you to other sites.</li>
+          <li>No ads, no tracking cookies. Nothing is sold, and nothing about your practice is shared except a practice summary sent to Anthropic or OpenAI if you ask for AI coaching tips.</li>
         </ul>
       </div>
 
@@ -170,6 +171,16 @@
 
       <h2>Coaching tips written by AI</h2>
       <p>Some accounts (currently only the developer's) can ask for coaching tips on the History page. Only when you press the button, the app sends a summary of your last 30 days of practice to the AI provider you picked on the card: <a href="https://www.anthropic.com/legal/privacy">Anthropic</a> (Claude) or <a href="https://openai.com/policies/privacy-policy/">OpenAI</a>, whose model writes the tips. The summary holds numbers only: sessions, accuracy and tempo per exercise, timing per hand, foot and pad, and how hard you hit accents and ghost notes. It has no name, picture, account details, exact dates or individual hits. The tips are stored with your account, so the latest and up to 30 earlier sets show again later. You can delete any set, or all of them, from the card; the tips' text is erased, and only when each was written, which model wrote it and what it cost are kept, because the daily limit and the monthly spending cap are counted from those. Everything is deleted with your account.</p>
+
+      <h2>Counting visits</h2>
+      <p>To see how many people use the app, and whether it loads quickly, it uses <a href="https://developers.cloudflare.com/web-analytics/about/">Cloudflare Web Analytics</a>. When you open a page, a small script sends Cloudflare:</p>
+      <ul>
+        <li>which page you opened, and the site that linked to it, if any</li>
+        <li>your browser, your kind of device and its operating system</li>
+        <li>how long the page took to load, and how much memory it uses</li>
+      </ul>
+      <p>Cloudflare also works out your country. The developer only sees totals, such as how many visits came from Canada. It sets no cookies and saves nothing in your browser, and <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/">Cloudflare says</a> it doesn't track people across the sites that use it. Your practice, your songs and your account are never part of it.</p>
+      <p>If you'd rather not be counted, a content blocker that stops <code>static.cloudflareinsights.com</code> turns it off, and the app works the same.</p>
 
       <h2>Cookies</h2>
       <p>Only two, both needed for signing in, and neither used for tracking:</p>

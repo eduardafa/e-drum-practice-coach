@@ -17,6 +17,8 @@ import { SongPanel } from "./SongPanel";
 import { useSong } from "./useSong";
 import { PracticePlanBanner, PracticePlanPanel } from "./PracticePlan";
 import { MetronomeGuide } from "./MetronomeGuide";
+import { MovingNotice } from "./MovingNotice";
+import { onOldAddress } from "./moving";
 import { NotationGuide } from "./NotationGuide";
 import { NOTATION_GUIDE_TRY_ID } from "./guide/notationGuide";
 import { BeforeYouPlayDialog, useBeforeYouPlay } from "./BeforeYouPlay";
@@ -781,7 +783,10 @@ export default function App() {
   return (
     <HandednessContext.Provider value={prefs.handedness}>
       <div className={`app ${view === "history" ? "history-view" : ""}`}>
-        <header className="topbar">
+        <header className={`topbar ${onOldAddress() ? "with-notice" : ""}`}>
+          {onOldAddress() && historyStatus !== "loading" && (
+            <MovingNotice account={account.status} sync={syncStatus.state} sessions={history.length} />
+          )}
           <h1>E-drum Practice Coach</h1>
           <div className="topbar-actions">
             <AccountMenu
