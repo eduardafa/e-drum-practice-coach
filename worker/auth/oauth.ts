@@ -21,22 +21,23 @@ const OAUTH_COOKIE_SECONDS = 10 * 60;
 
 export type SignInResult = "ok" | "failed" | "canceled" | "unavailable";
 
-const callbackUrl = (env: Env, provider: ProviderId) => `${env.APP_ORIGIN}/api/auth/${provider}/callback`;
+const callbackUrl = (origin: string, provider: ProviderId) => `${origin}/api/auth/${provider}/callback`;
 
-function backToApp(env: Env, result: SignInResult, setCookies: string[] = []): Response {
-  const headers = new Headers({ Location: `${env.APP_ORIGIN}/?signin=${result}`, "Cache-Control": "no-store" });
+function backToApp(origin: string, result: SignInResult, setCookies: string[] = []): Response {
+  const headers = new Headers({ Location: `${origin}/?signin=${result}`, "Cache-Control": "no-store" });
   for (const c of setCookies) headers.append("Set-Cookie", c);
   return new Response(null, { status: 302, headers });
 }
 
-export async function startSignIn(env: Env, provider: ProviderId): Promise<Response> {
+export async function startSignIn(request: Request, env: Env, provider: ProviderId): Promise<Response> {
+  const { origin } = new URL(request.url);
   const creds = credentials(env, provider);
-  if (!creds) return backToApp(env, "unavailable");
+  if (!creds) return backToApp(origin, "unavailable");
   const state = randomToken();
   const verifier = randomToken();
   const challenge = base64url(await sha256(verifier));
   const headers = new Headers({
-    Location: authorizeUrl(provider, creds, callbackUrl(env, provider), state, challenge),
+    Location: authorizeUrl(provider, creds, callbackUrl(origin, provider), state, challenge),
     "Cache-Control": "no-store",
   });
   // base64url never contains ".", so the three parts split cleanly.
@@ -46,27 +47,28 @@ export async function startSignIn(env: Env, provider: ProviderId): Promise<Respo
 
 export async function finishSignIn(request: Request, env: Env, provider: ProviderId, now = new Date()): Promise<Response> {
   const url = new URL(request.url);
+  const { origin } = url;
   const done = clearCookie(OAUTH_COOKIE); // one attempt per cookie, whatever happens
   const creds = credentials(env, provider);
-  if (!creds) return backToApp(env, "unavailable", [done]);
+  if (!creds) return backToApp(origin, "unavailable", [done]);
 
   // The drummer said no, or closed the consent screen.
   const declined = url.searchParams.get("error");
-  if (declined) return backToApp(env, declined === "access_denied" ? "canceled" : "failed", [done]);
+  if (declined) return backToApp(origin, declined === "access_denied" ? "canceled" : "failed", [done]);
 
   const [cookieProvider, state, verifier] = (readCookie(request, OAUTH_COOKIE) ?? "").split(".");
   const code = url.searchParams.get("code");
   if (!code || !state || !verifier || cookieProvider !== provider || url.searchParams.get("state") !== state) {
-    return backToApp(env, "failed", [done]);
+    return backToApp(origin, "failed", [done]);
   }
 
   try {
-    const profile = await identify(provider, creds, code, callbackUrl(env, provider), verifier, now);
+    const profile = await identify(provider, creds, code, callbackUrl(origin, provider), verifier, now);
     const userId = await findOrCreateUser(env.DB, provider, profile, now);
-    return backToApp(env, "ok", [done, await createSession(env.DB, userId, provider, now)]);
+    return backToApp(origin, "ok", [done, await createSession(env.DB, userId, provider, now)]);
   } catch (error) {
     console.error(`sign-in with ${provider} failed`, error);
-    return backToApp(env, "failed", [done]);
+    return backToApp(origin, "failed", [done]);
   }
 }
 

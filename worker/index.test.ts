@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { handle } from "./index";
 import type { TestD1 } from "./testing/d1";
-import { request as get, testEnv } from "./testing/env";
+import { OLD_ORIGIN, request as get, testEnv } from "./testing/env";
 
 let db: TestD1 | null = null;
 afterEach(() => {
@@ -37,6 +37,28 @@ describe("API", () => {
     const res = await handle(get("/api/health", undefined, "https://pr-7-drums.example"), env());
     expect(res.status).toBe(503);
     expect(await res.json()).toMatchObject({ error: "unavailable" });
+  });
+
+  it("still answers on the old address, but not across the two addresses", async () => {
+    const e = env();
+    expect((await handle(get("/api/health", undefined, OLD_ORIGIN), e)).status).toBe(200);
+    const signOutFrom = (Origin: string) =>
+      handle(get("/api/auth/signout", { method: "POST", headers: { Origin } }, OLD_ORIGIN), e);
+    expect((await signOutFrom(OLD_ORIGIN)).status).toBe(204);
+    expect((await signOutFrom(e.APP_ORIGIN)).status).toBe(403);
+  });
+
+  it.each(["github", "google"])("signs in with %s on the address the drummer is on", async (provider) => {
+    const e = env();
+    const redirects = await Promise.all(
+      [e.APP_ORIGIN, OLD_ORIGIN].map(async (origin) => {
+        const res = await handle(get(`/api/auth/${provider}/start`, undefined, origin), e);
+        return new URL(res.headers.get("Location") ?? "").searchParams.get("redirect_uri");
+      }),
+    );
+    expect(redirects).toEqual([e.APP_ORIGIN, OLD_ORIGIN].map((origin) => `${origin}/api/auth/${provider}/callback`));
+    const canceled = await handle(get(`/api/auth/${provider}/callback?error=access_denied`, undefined, OLD_ORIGIN), e);
+    expect(canceled.headers.get("Location")).toBe(`${OLD_ORIGIN}/?signin=canceled`);
   });
 
   it("tells unknown routes from wrong methods", async () => {

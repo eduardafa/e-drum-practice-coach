@@ -1,6 +1,7 @@
 import { testD1, type TestD1 } from "./d1";
 
 export const ORIGIN = "https://drums.example";
+export const OLD_ORIGIN = "https://old-drums.example";
 
 /** A rate limiter that allows `limit` calls per key, then refuses (no time window in tests). */
 export function testLimiter(limit = Infinity): RateLimit & { calls: string[] } {
@@ -27,6 +28,7 @@ export function testEnv(overrides: Partial<Env> = {}, options?: { migrate?: bool
       API_LIMIT: testLimiter(),
       AUTH_LIMIT: testLimiter(),
       APP_ORIGIN: ORIGIN,
+      OLD_ORIGIN,
       GITHUB_CLIENT_ID: "gh-client",
       GITHUB_CLIENT_SECRET: "gh-secret",
       GOOGLE_CLIENT_ID: "google-client",

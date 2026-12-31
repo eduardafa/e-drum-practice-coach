@@ -6,6 +6,7 @@ interface __BaseEnv_Env {
 	API_LIMIT: RateLimit;
 	AUTH_LIMIT: RateLimit;
 	APP_ORIGIN: string;
+	OLD_ORIGIN: string;
 	GITHUB_CLIENT_ID: string;
 	GOOGLE_CLIENT_ID: string;
 	AI_ALLOWED: string;
@@ -21,7 +22,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_ORIGIN" | "GITHUB_CLIENT_ID" | "GOOGLE_CLIENT_ID" | "AI_ALLOWED">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "APP_ORIGIN" | "OLD_ORIGIN" | "GITHUB_CLIENT_ID" | "GOOGLE_CLIENT_ID" | "AI_ALLOWED">> {}
 }
 declare module "*.txt" {
 	const value: string;

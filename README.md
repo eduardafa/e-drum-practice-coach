@@ -156,7 +156,7 @@ After changing bindings or vars in `wrangler.jsonc`, run `pnpm types:worker` to 
 Sign-in needs OAuth credentials. The client IDs are in `wrangler.jsonc`; the secrets are Worker secrets
 (`wrangler secret put GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET`). Locally, put test values in a
 git-ignored `.dev.vars` file and pass the IDs and origin with `--var`. GitHub and Google only redirect to
-the registered production address, so a full sign-in can only be completed there.
+the registered production addresses, so a full sign-in can only be completed there.
 
 Plug the kit in over USB, click **Connect kit**, allow MIDI access, then press **M** to start the
 metronome. Before your first session, click **Calibrate latency** and hit any pad on each click, so
@@ -167,7 +167,9 @@ Without a kit: <kbd>Space</kbd> kick, <kbd>S</kbd> snare, <kbd>A</kbd> hi-hat, <
 
 ## Deployment
 
-The app runs on Cloudflare Workers. Cloudflare serves the built app straight from `dist/`; only `/api/*`
+The app runs on Cloudflare Workers, at [drums.eduardafranca.dev](https://drums.eduardafranca.dev). The old address,
+`e-drum-practice-coach.eduardafa.workers.dev`, still works for now, with a notice, because browsers keep practice
+history per address: people need to sign in there to take theirs along. Cloudflare serves the built app straight from `dist/`; only `/api/*`
 runs Worker code (`worker/`): sign-in with GitHub or Google, and synced practice history in a D1
 database. CI deploys it:
 
